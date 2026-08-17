@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MCU Chrono Checklist</title>
+  
+  <meta name="theme-color" content="#e62429">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MCU Tracker">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23e62429' rx='120'/%3E%3Ctext x='50%25' y='60%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='220' fill='white'%3EMCU%3C/text%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23e62429' rx='120'/%3E%3Ctext x='50%25' y='60%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='220' fill='white'%3EMCU%3C/text%3E%3C/svg%3E">
+
+  <script>
+    const manifestJson = {
+      name: "MCU Chrono Checklist",
+      short_name: "MCU Tracker",
+      description: "Checklist minimalista del Universo Cinematográfico de Marvel",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#0b0c10",
+      theme_color: "#e62429",
+      icons: [
+        {
+          src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23e62429' rx='120'/%3E%3Ctext x='50%25' y='60%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='220' fill='white'%3EMCU%3C/text%3E%3C/svg%3E",
+          sizes: "512x512",
+          type: "image/svg+xml",
+          purpose: "any maskable"
+        }
+      ]
+    };
+    const stringManifest = JSON.stringify(manifestJson);
+    const blob = new Blob([stringManifest], { type: 'application/json' });
+    const manifestURL = URL.createObjectURL(blob);
+    const linkTag = document.createElement('link');
+    linkTag.rel = 'manifest';
+    linkTag.href = manifestURL;
+    document.head.appendChild(linkTag);
+  </script>
+
+  <style>
+    :root {
+      --bg-color: #0b0c10;
+      --card-bg: #14171e;
+      --card-checked: #0d1015;
+      --text-main: #f0f2f5;
+      --text-muted: #8a92a3;
+      --marvel-red: #e62429;
+      --marvel-red-glow: rgba(230, 36, 41, 0.35);
+      --arc-blue: #00d2d3;
+      --gold-stone: #f39c12;
+      --border-color: #222733;
+      --border-checked: #1a202c;
+      --accent-gray: #1f242f;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg-color); color: var(--text-main); font-family: var(--font-family); padding: 16px 14px 50px; max-width: 540px; margin: 0 auto; line-height: 1.4; user-select: none; }
+    .header { text-align: center; margin-bottom: 18px; padding-top: env(safe-area-inset-top, 8px); }
+    .marvel-badge { display: inline-block; background: var(--marvel-red); color: #ffffff; font-weight: 900; letter-spacing: 2px; font-size: 12px; padding: 3px 12px; text-transform: uppercase; margin-bottom: 6px; box-shadow: 0 0 16px var(--marvel-red-glow); }
+    .title { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; color: #fff; }
+    .subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .tracker-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); position: sticky; top: 10px; z-index: 100; backdrop-filter: blur(12px); }
+    .tracker-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+    .tracker-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--arc-blue); }
+    .tracker-stats { font-size: 13px; font-weight: 700; color: #fff; }
+    .progress-bar-bg { width: 100%; height: 7px; background: var(--accent-gray); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--marvel-red), var(--gold-stone), var(--arc-blue)); transition: width 0.35s ease; border-radius: 10px; }
+    .actions-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .search-input { flex: 1; background: #0d0f14; border: 1px solid var(--border-color); border-radius: 8px; padding: 7px 12px; font-size: 12px; color: #fff; outline: none; }
+    .search-input:focus { border-color: var(--arc-blue); }
+    .btn-action { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); font-size: 11px; padding: 7px 10px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+    .btn-action:hover, .btn-action:active { color: #fff; border-color: var(--marvel-red); background: rgba(230, 36, 41, 0.15); }
+    .filter-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; scrollbar-width: none; }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-btn { background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 20px; white-space: nowrap; cursor: pointer; transition: all 0.2s; }
+    .filter-btn.active { background: var(--marvel-red); color: #fff; border-color: var(--marvel-red); box-shadow: 0 0 10px var(--marvel-red-glow); }
+    .checklist { display: flex; flex-direction: column; gap: 8px; }
+    .item-card { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, transform 0.1s; }
+    .item-card:active { transform: scale(0.985); }
+    .item-card.checked { background: var(--card-checked); border-color: var(--border-checked); }
+    .item-card.checked .item-title { color: var(--text-muted); text-decoration: line-through; opacity: 0.65; }
+    .item-card.checked .phase-badge, .item-card.checked .type-badge { opacity: 0.45; filter: grayscale(40%); }
+    .checkbox-wrap { width: 20px; height: 20px; min-width: 20px; border-radius: 6px; border: 2px solid #4a5568; display: flex; align-items: center; justify-content: center; background: #090a0d; transition: all 0.2s ease; }
+    .item-card.checked .checkbox-wrap { background: var(--marvel-red); border-color: var(--marvel-red); box-shadow: 0 0 8px var(--marvel-red-glow); }
+    .checkbox-wrap svg { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; width: 12px; height: 12px; opacity: 0; transform: scale(0.5); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+    .item-card.checked .checkbox-wrap svg { opacity: 1; transform: scale(1); }
+    .item-info { flex: 1; min-width: 0; }
+    .item-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+    .item-title { font-size: 13.5px; font-weight: 600; color: var(--text-main); line-height: 1.3; word-break: break-word; }
+    .item-year { font-size: 11px; font-weight: 700; color: #718096; white-space: nowrap; }
+    .item-meta { display: flex; gap: 6px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+    .phase-badge { font-size: 9.5px; font-weight: 700; padding: 1.5px 6px; border-radius: 4px; text-transform: uppercase; }
+    .p-1 { background: rgba(52, 152, 219, 0.15); color: #3498db; border: 1px solid rgba(52, 152, 219, 0.3); }
+    .p-2 { background: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.3); }
+    .p-3 { background: rgba(241, 196, 15, 0.15); color: #f1c40f; border: 1px solid rgba(241, 196, 15, 0.3); }
+    .p-4 { background: rgba(155, 89, 182, 0.15); color: #9b59b6; border: 1px solid rgba(155, 89, 182, 0.3); }
+    .p-5 { background: rgba(230, 36, 41, 0.15); color: #ff5252; border: 1px solid rgba(230, 36, 41, 0.3); }
+    .p-6 { background: rgba(0, 210, 211, 0.15); color: #00d2d3; border: 1px solid rgba(0, 210, 211, 0.3); }
+    .type-badge { font-size: 9.5px; font-weight: 500; color: #a0aec0; background: #1e2430; padding: 1.5px 6px; border-radius: 4px; }
+    .type-badge.post-credit { background: rgba(230, 126, 34, 0.18); color: #e67e22; border: 1px dashed rgba(230, 126, 34, 0.4); }
+    .type-badge.special { background: rgba(255, 255, 255, 0.1); color: #e2e8f0; }
+    .order-num { font-size: 10px; font-weight: 700; color: #4a5568; margin-left: auto; }
+    .empty-state { text-align: center; padding: 40px 10px; color: var(--text-muted); font-size: 13px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: #1f242f; color: #fff; padding: 10px 18px; border-radius: 20px; font-size: 12px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.6); border: 1px solid var(--marvel-red); opacity: 0; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); z-index: 999; pointer-events: none; }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="marvel-badge">MARVEL STUDIOS</div>
+    <div class="title">MCU Chrono Checklist</div>
+    <div class="subtitle">Modo PWA Offline • Progreso Local</div>
+  </div>
+
+  <div class="tracker-card">
+    <div class="tracker-top">
+      <span class="tracker-label">Progreso</span>
+      <span class="tracker-stats" id="statsCounter">0 / 0 (0%)</span>
+    </div>
+    
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    
+    <div class="actions-row">
+      <input type="text" class="search-input" id="searchInput" placeholder="🔍 Buscar título o año...">
+      <button class="btn-action" id="shareBtn" title="Compartir aplicación">🔗 Compartir</button>
+      <button class="btn-action" id="resetBtn" title="Reiniciar marcas">↺</button>
+    </div>
+  </div>
+
+  <div class="filter-scroll" id="filterContainer">
+    <button class="filter-btn active" data-filter="all">Todos</button>
+    <button class="filter-btn" data-filter="pending">⏳ Pendientes</button>
+    <button class="filter-btn" data-filter="completed">✅ Vistos</button>
+    <button class="filter-btn" data-filter="1">Fase 1</button>
+    <button class="filter-btn" data-filter="2">Fase 2</button>
+    <button class="filter-btn" data-filter="3">Fase 3</button>
+    <button class="filter-btn" data-filter="4">Fase 4</button>
+    <button class="filter-btn" data-filter="5">Fase 5</button>
+    <button class="filter-btn" data-filter="6">Fase 6</button>
+  </div>
+
+  <div class="checklist" id="checklistContainer"></div>
+  <div class="toast" id="toast">Enlace copiado al portapapeles</div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        self.addEventListener('install', (e) => self.skipWaiting());
+        self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+        self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
+    const mcuData = [
+      { id: "mcu-1", title: "Capitán América: El primer vengador", year: 2011, phase: 1, type: "Película" },
+      { id: "mcu-2", title: "Capitana Marvel", year: 2019, phase: 3, type: "Película" },
+      { id: "mcu-3", title: "Iron Man", year: 2008, phase: 1, type: "Película" },
+      { id: "mcu-4", title: "El increíble Hulk", year: 2008, phase: 1, type: "Película" },
+      { id: "mcu-5", title: "Iron Man 2", year: 2010, phase: 1, type: "Película" },
+      { id: "mcu-6", title: "Thor", year: 2011, phase: 1, type: "Película" },
+      { id: "mcu-7", title: "Los Vengadores", year: 2012, phase: 1, type: "Película" },
+      { id: "mcu-8", title: "Escena poscréditos de Los Vengadores (Thanos)", year: 2012, phase: 1, type: "Escena Clave" },
+      { id: "mcu-9", title: "Iron Man 3", year: 2013, phase: 2, type: "Película" },
+      { id: "mcu-10", title: "Thor: El mundo oscuro", year: 2013, phase: 2, type: "Película" },
+      { id: "mcu-11", title: "Capitán América: El soldado de invierno", year: 2014, phase: 2, type: "Película" },
+      { id: "mcu-12", title: "Guardianes de la Galaxia", year: 2014, phase: 2, type: "Película" },
+      { id: "mcu-13", title: "Guardianes de la Galaxia Vol. 2", year: 2017, phase: 3, type: "Película" },
+      { id: "mcu-14", title: "Yo Soy Groot (Temporadas 1 y 2)", year: "2022-23", phase: 4, type: "Serie Cortos" },
+      { id: "mcu-15", title: "Vengadores: La era de Ultrón", year: 2015, phase: 2, type: "Película" },
+      { id: "mcu-16", title: "Ant-Man", year: 2015, phase: 2, type: "Película" },
+      { id: "mcu-17", title: "Capitán América: Civil War", year: 2016, phase: 3, type: "Película" },
+      { id: "mcu-18", title: "Viuda Negra (Black Widow)", year: 2021, phase: 4, type: "Película" },
+      { id: "mcu-19", title: "Black Panther", year: 2018, phase: 3, type: "Película" },
+      { id: "mcu-20", title: "Spider-Man: Homecoming", year: 2017, phase: 3, type: "Película" },
+      { id: "mcu-21", title: "Doctor Strange", year: 2016, phase: 3, type: "Película" },
+      { id: "mcu-22", title: "Thor: Ragnarok", year: 2017, phase: 3, type: "Película" },
+      { id: "mcu-23", title: "Ant-Man y la Avispa", year: 2018, phase: 3, type: "Película" },
+      { id: "mcu-24", title: "Vengadores: Infinity War", year: 2018, phase: 3, type: "Película" },
+      { id: "mcu-25", title: "Escena poscréditos de Ant-Man y la Avispa", year: 2018, phase: 3, type: "Escena Clave" },
+      { id: "mcu-26", title: "Escena poscréditos de Capitana Marvel", year: 2019, phase: 3, type: "Escena Clave" },
+      { id: "mcu-27", title: "Vengadores: Endgame", year: 2019, phase: 3, type: "Película" },
+      { id: "mcu-28", title: "Loki (Temporada 1)", year: 2021, phase: 4, type: "Serie Disney+" },
+      { id: "mcu-29", title: "¿Qué pasaría si...? (What If...?)", year: 2021, phase: 4, type: "Serie Animada" },
+      { id: "mcu-30", title: "Bruja Escarlata y Visión (WandaVision)", year: 2021, phase: 4, type: "Serie Disney+" },
+      { id: "mcu-31", title: "Falcon y El soldado de invierno", year: 2021, phase: 4, type: "Serie Disney+" },
+      { id: "mcu-32", title: "Spider-Man: Far From Home", year: 2019, phase: 3, type: "Película" },
+      { id: "mcu-33", title: "Shang-Chi y la Leyenda de los Diez Anillos", year: 2021, phase: 4, type: "Película" },
+      { id: "mcu-34", title: "Eternals", year: 2021, phase: 4, type: "Película" },
+      { id: "mcu-35", title: "Spider-Man: No Way Home", year: 2021, phase: 4, type: "Película" },
+      { id: "mcu-36", title: "Doctor Strange en el Multiverso de la Locura", year: 2022, phase: 4, type: "Película" },
+      { id: "mcu-37", title: "Ojo de Halcón (Hawkeye)", year: 2021, phase: 4, type: "Serie Disney+" },
+      { id: "mcu-38", title: "Caballero Luna (Moon Knight)", year: 2022, phase: 4, type: "Serie Disney+" },
+      { id: "mcu-39", title: "Ms. Marvel", year: 2022, phase: 4, type: "Serie Disney+" },
+      { id: "mcu-40", title: "Thor: Love and Thunder", year: 2022, phase: 4, type: "Película" },
+      { id: "mcu-41", title: "She-Hulk: Abogada Hulka", year: 2022, phase: 4, type: "Serie Disney+" },
+      { id: "mcu-42", title: "La Maldición del Hombre Lobo (Werewolf by Night)", year: 2022, phase: 4, type: "Especial Disney+" },
+      { id: "mcu-43", title: "Guardianes de la Galaxia: Especial Fiestas", year: 2022, phase: 4, type: "Especial Disney+" },
+      { id: "mcu-44", title: "Black Panther: Wakanda Forever", year: 2022, phase: 4, type: "Película" },
+      { id: "mcu-45", title: "Ant-Man y la Avispa: Quantumanía", year: 2023, phase: 5, type: "Película" },
+      { id: "mcu-46", title: "Guardianes de la Galaxia Vol. 3", year: 2023, phase: 5, type: "Película" },
+      { id: "mcu-47", title: "Invasión Secreta (Secret Invasion)", year: 2023, phase: 5, type: "Serie Disney+" },
+      { id: "mcu-48", title: "Loki (Temporada 2)", year: 2023, phase: 5, type: "Serie Disney+" },
+      { id: "mcu-49", title: "The Marvels", year: 2023, phase: 5, type: "Película" },
+      { id: "mcu-50", title: "Echo", year: 2024, phase: 5, type: "Serie Disney+" },
+      { id: "mcu-51", title: "Deadpool y Lobezno", year: 2024, phase: 5, type: "Película" },
+      { id: "mcu-52", title: "Agatha, ¿quién si no?", year: 2024, phase: 5, type: "Serie Disney+" },
+      { id: "mcu-53", title: "Capitán América: Brave New World", year: 2025, phase: 5, type: "Película" },
+      { id: "mcu-54", title: "Daredevil: Born Again", year: 2025, phase: 5, type: "Serie Disney+" },
+      { id: "mcu-55", title: "Thunderbolts*", year: 2025, phase: 5, type: "Película" },
+      { id: "mcu-56", title: "Ironheart", year: 2025, phase: 5, type: "Serie Disney+" },
+      { id: "mcu-57", title: "Los 4 Fantásticos: Primeros pasos", year: 2025, phase: 6, type: "Película" },
+      { id: "mcu-58", title: "Spider-Man: Brand New Day", year: 2026, phase: 6, type: "Película" },
+      { id: "mcu-59", title: "Avengers: Doomsday", year: 2026, phase: 6, type: "Película" }
+    ];
+
+    const STORAGE_KEY = "mcu_pwa_checklist_v1";
+    let checkedState = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    let currentFilter = "all";
+    let currentSearch = "";
+
+    const container = document.getElementById("checklistContainer");
+    const progressFill = document.getElementById("progressFill");
+    const statsCounter = document.getElementById("statsCounter");
+    const searchInput = document.getElementById("searchInput");
+    const filterContainer = document.getElementById("filterContainer");
+    const resetBtn = document.getElementById("resetBtn");
+    const shareBtn = document.getElementById("shareBtn");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedState));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const total = mcuData.length;
+      const checkedCount = Object.values(checkedState).filter(Boolean).length;
+      const percentage = Math.round((checkedCount / total) * 100);
+      progressFill.style.width = percentage + "%";
+      statsCounter.textContent = `${checkedCount} / ${total} (${percentage}%)`;
+    }
+
+    function toggleItem(id) {
+      checkedState[id] = !checkedState[id];
+      saveState();
+      const card = document.getElementById(`card-${id}`);
+      if (card) {
+        if (checkedState[id]) card.classList.add("checked");
+        else card.classList.remove("checked");
+      }
+      if (currentFilter === "pending" || currentFilter === "completed") renderList();
+    }
+
+    function renderList() {
+      container.innerHTML = "";
+      const filtered = mcuData.filter((item) => {
+        const isChecked = !!checkedState[item.id];
+       
+        if (currentFilter === "pending" && isChecked) return false;
+        
+        if (currentFilter === "completed" && !isChecked) return false;
+      
+        if (["1", "2", "3", "4", "5", "6"].includes(currentFilter) && item.phase.toString() !== currentFilter) return false;
+        
+        if (currentSearch) {
+          const matchTitle = item.title.toLowerCase().includes(currentSearch);
+          const matchYear = item.year.toString().includes(currentSearch);
+          const matchType = item.type.toLowerCase().includes(currentSearch);
+          if (!matchTitle && !matchYear && !matchType) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">No se encontraron títulos.</div>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const originalIndex = mcuData.findIndex(d => d.id === item.id) + 1;
+        const isChecked = !!checkedState[item.id];
+        const card = document.createElement("div");
+        card.className = `item-card ${isChecked ? "checked" : ""}`;
+        card.id = `card-${item.id}`;
+        card.onclick = () => toggleItem(item.id);
+
+        let typeClass = "";
+        if (item.type.includes("Escena")) typeClass = "post-credit";
+        else if (item.type.includes("Especial")) typeClass = "special";
+
+        card.innerHTML = `
+          <div class="checkbox-wrap">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          
+          <div class="item-info">
+            <div class="item-title-row">
+              <span class="item-title">${item.title}</span>
+              <span class="item-year">${item.year}</span>
+            </div>
+            
+            <div class="item-meta">
+              <span class="phase-badge p-${item.phase}">Fase ${item.phase}</span>
+              <span class="type-badge ${typeClass}">${item.type}</span>
+              <span class="order-num">#${originalIndex}</span>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    filterContainer.addEventListener("click", (e) => {
+      if (e.target.classList.contains("filter-btn")) {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        e.target.classList.add("active");
+        currentFilter = e.target.getAttribute("data-filter");
+        renderList();
+      }
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      currentSearch = e.target.value.toLowerCase().trim();
+      renderList();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (confirm("¿Reiniciar todas las marcas de tu lista?")) {
+        checkedState = {};
+        saveState();
+        renderList();
+        showToast("Progreso reiniciado");
+      }
+    });
+
+    shareBtn.addEventListener("click", async () => {
+      const url = window.location.href;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'MCU Chrono Checklist', text: 'Checklist MCU:', url: url });
+        } catch (err) {}
+      } else {
+        navigator.clipboard.writeText(url).then(() => showToast("¡Enlace copiado!"));
+      }
+    });
+
+    updateProgress();
+    renderList();
+  </script>
+</body>
+</html>
